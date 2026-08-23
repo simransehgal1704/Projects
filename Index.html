@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SuperStoreUS 2015 Performance Analysis</title>
+    <style>
+        :root {
+            --navy: #0A192F;
+            --slate: #1E293B;
+            --light-bg: #F8FAFC;
+            --white: #FFFFFF;
+            --blue: #2563EB;
+            --teal: #0D9488;
+            --red: #DC2626;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0F172A;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .deck-container {
+            width: 1000px;
+            height: 600px;
+            position: relative;
+            background-color: var(--white);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 40px 60px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: var(--white);
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        /* Slide Layout Variants */
+        .slide-cover {
+            background-color: var(--navy);
+            color: var(--white);
+            justify-content: center;
+            align-items: flex-start;
+            padding: 80px;
+        }
+
+        .slide-cover h1 {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #F8FAFC;
+        }
+
+        .slide-cover h2 {
+            font-size: 20px;
+            color: #94A3B8;
+            font-weight: 400;
+            margin-bottom: 40px;
+        }
+
+        .slide-cover .author {
+            font-size: 14px;
+            color: #38BDF8;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Headers */
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            color: var(--navy);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Content Elements */
+        .content {
+            flex-grow: 1;
+            display: flex;
+            gap: 20px;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            width: 100%;
+        }
+
+        .three-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Card Component */
+        .card {
+            background-color: var(--light-bg);
+            border-left: 4px solid var(--blue);
+            padding: 20px;
+            border-radius: 4px;
+        }
+
+        .card.alert {
+            border-left-color: var(--red);
+            background-color: #FEF2F2;
+        }
+
+        .card.success {
+            border-left-color: var(--teal);
+            background-color: #F0FDF4;
+        }
+
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: var(--navy);
+        }
+
+        .card p, .card ul {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .card ul {
+            list-style-type: square;
+            padding-left: 16px;
+        }
+
+        /* Metrics */
+        .metric-box {
+            background: var(--light-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .metric-val {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 8px 0;
+        }
+
+        .metric-val.negative {
+            color: var(--red);
+        }
+
+        .metric-val.positive {
+            color: var(--teal);
+        }
+
+        .metric-lbl {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: var(--navy);
+            color: var(--white);
+            text-align: left;
+            padding: 10px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-dark);
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--light-bg);
+        }
+
+        /* Footer */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Navigation */
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            background-color: var(--navy);
+            color: var(--white);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: var(--blue);
+        }
+
+        .slide-counter {
+            color: var(--white);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="deck-container">
+
+        <!-- Slide 1: Cover -->
+        <div class="slide slide-cover active">
+            <p class="author">Executive Data Presentation</p>
+            <h1>SuperStoreUS 2015 Analysis</h1>
+            <h2>Performance Gaps & Operational Recommendations</h2>
+            <p class="author" style="color: #94A3B8;">Prepared by: Aspiring Data Analyst</p>
+        </div>
+
+        <!-- Slide 2: Agenda -->
+        <div class="slide">
+            <div class="header">
+                <h2>Executive Summary & Agenda</h2>
+                <p>Key focus areas derived from 2015 performance data</p>
+            </div>
+            <div class="content two-col">
+                <div class="card">
+                    <h3>Core Findings</h3>
+                    <ul>
+                        <li>Regional performance disparity across South & North territories.</li>
+                        <li>Discount-driven profit margin erosion.</li>
+                        <li>Sub-category product drags affecting Office Supplies.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Strategic Action Items</h3>
+                    <ul>
+                        <li>Turnaround plan for South region operations.</li>
+                        <li>Discount threshold limits & policy enforcement.</li>
+                        <li>Product line adjustments and data auditing.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 2</span></div>
+        </div>
+
+        <!-- Slide 3: Regional Overview -->
+        <div class="slide">
+            <div class="header">
+                <h2>Regional Performance Matrix</h2>
+                <p>Comparative view of sales revenue across defined operational territories</p>
+            </div>
+            <div class="content full-width">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Region</th>
+                            <th>Total Sales ($)</th>
+                            <th>Profit Margin (%)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>East</td><td>$592,171.49</td><td>14.4% - 17.3%</td><td>Strong</td></tr>
+                        <tr><td>West</td><td>$526,776.57</td><td>14.4% - 17.3%</td><td>Strong</td></tr>
+                        <tr><td>Central</td><td>$448,284.70</td><td>14.4% - 17.3%</td><td>Stable</td></tr>
+                        <tr><td>South</td><td>$357,105.12</td><td>-4.04%</td><td>Critical Loss</td></tr>
+                        <tr><td>North</td><td>$0.00</td><td>N/A</td><td>Data Issue / Inactive</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 3</span></div>
+        </div>
+
+        <!-- Slide 4: Deep Dive - South Region -->
+        <div class="slide">
+            <div class="header">
+                <h2>Deep Dive: South Region Underperformance</h2>
+                <p>Analyzing the root causes of regional loss</p>
+            </div>
+            <div class="content two-col">
+                <div class="metric-box alert">
+                    <div class="metric-lbl">South Net Profit/Loss</div>
+                    <div class="metric-val negative">-$14,424.05</div>
+                    <div class="metric-lbl">Revenue Generated: $357,105.12</div>
+                </div>
+                <div class="card alert">
+                    <h3>Key Drivers of Decline</h3>
+                    <ul>
+                        <li>Margin Erosion: Operating at a net margin of -4.04%.</li>
+                        <li>High Logistics Overhead: Excessive shipping costs relative to revenue.</li>
+                        <li>Pricing Distortions: Unfavorable local vendor agreements and heavy regional discounting.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 4</span></div>
+        </div>
+
+        <!-- Slide 5: South Region Recovery Strategy -->
+        <div class="slide">
+            <div class="header">
+                <h2>South Region Turnaround Strategy</h2>
+                <p>Targeted corrective actions to return territory to profitability</p>
+            </div>
+            <div class="content three-col">
+                <div class="card">
+                    <h3>1. Audit Logistics</h3>
+                    <p>Revise regional fulfillment structures and re-negotiate high-cost local shipping lines.</p>
+                </div>
+                <div class="card">
+                    <h3>2. Vendor Margins</h3>
+                    <p>Audit supplier agreements and adjust pricing on low-margin contract items.</p>
+                </div>
+                <div class="card">
+                    <h3>3. Pricing Controls</h3>
+                    <p>Enforce strict local pricing rules to narrow the margin gap with East and West regions.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 5</span></div>
+        </div>
+
+        <!-- Slide 6: Zero-Performing Audit (North) -->
+        <div class="slide">
+            <div class="header">
+                <h2>North Region Audit Strategy</h2>
+                <p>Investigating total lack of reported activity in the North territory</p>
+            </div>
+            <div class="content two-col">
+                <div class="metric-box">
+                    <div class="metric-lbl">Reported Sales</div>
+                    <div class="metric-val">$0.00</div>
+                    <div class="metric-lbl">Expected Baseline: >$350,000</div>
+                </div>
+                <div class="card">
+                    <h3>Audit Objectives</h3>
+                    <ul>
+                        <li><b>Data Logging:</b> Check ERP/CRM system integrations for missing region tags.</li>
+                        <li><b>Supply Chain Gaps:</b> Verify if local distributor partnerships have stalled.</li>
+                        <li><b>Market Assessment:</b> Determine if territory needs re-entry planning or complete restructuring.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 6</span></div>
+        </div>
+
+        <!-- Slide 7: Discount Structure Analysis -->
+        <div class="slide">
+            <div class="header">
+                <h2>Impact of Discounts on Profitability</h2>
+                <p>Analysis of how promotional structures affect per-order returns</p>
+            </div>
+            <div class="content two-col">
+                <div class="metric-box success">
+                    <div class="metric-lbl">Low Discount Tier (0% - 3%)</div>
+                    <div class="metric-val positive">$220.77</div>
+                    <div class="metric-lbl">Average Profit per Order</div>
+                </div>
+                <div class="metric-box alert">
+                    <div class="metric-lbl">High Discount Tier (6% - 10%)</div>
+                    <div class="metric-val negative">$9.86</div>
+                    <div class="metric-lbl">Average Profit per Order</div>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 7</span></div>
+        </div>
+
+        <!-- Slide 8: Discount Governance Policy -->
+        <div class="slide">
+            <div class="header">
+                <h2>Discount Guardrails Proposal</h2>
+                <p>Restructuring promotional rules to capture bottom-line value</p>
+            </div>
+            <div class="content two-col">
+                <div class="card">
+                    <h3>Core Problem</h3>
+                    <p>Discounts greater than 6% eliminate profit margins without significantly boosting order volumes.</p>
+                </div>
+                <div class="card success">
+                    <h3>Policy Changes</h3>
+                    <ul>
+                        <li>Cap standard representative discounts at 5%.</li>
+                        <li>Require regional manager approval for any promotion exceeding 6%.</li>
+                        <li>Automate system flags on low-margin promotional orders.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 8</span></div>
+        </div>
+
+        <!-- Slide 9: Category Breakdown - Office Supplies -->
+        <div class="slide">
+            <div class="header">
+                <h2>Category Leadership: Office Supplies</h2>
+                <p>Evaluating the primary overall profit generator</p>
+            </div>
+            <div class="content two-col">
+                <div class="metric-box success">
+                    <div class="metric-lbl">Total Category Profit</div>
+                    <div class="metric-val positive">$89,525.01</div>
+                    <div class="metric-lbl">Category Profit Margin: 16.2%</div>
+                </div>
+                <div class="card">
+                    <h3>Category Profile</h3>
+                    <p>Office Supplies remains the primary enterprise driver, showing strong margin resilience despite dragging sub-categories.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 9</span></div>
+        </div>
+
+        <!-- Slide 10: Deficit Analysis - Tables & Low Value Units -->
+        <div class="slide">
+            <div class="header">
+                <h2>Product Deficit Analysis</h2>
+                <p>Identifying sub-categories driving negative gross margins</p>
+            </div>
+            <div class="content two-col">
+                <div class="card alert">
+                    <h3>Tables Product Line</h3>
+                    <div class="metric-val negative">-$7,240.07</div>
+                    <p><b>Sales Volume:</b> $193,764.58</p>
+                    <p>Underperforming significantly due to high fulfillment costs and weak contract margins.</p>
+                </div>
+                <div class="card alert">
+                    <h3>Low Unit-Price Accessories</h3>
+                    <p><b>Items:</b> Rubber Bands, Scissors, Envelopes</p>
+                    <p>Shipping and handling overhead relative to product value results in consistent gross margin losses.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 10</span></div>
+        </div>
+
+        <!-- Slide 11: Product Portfolio Optimization -->
+        <div class="slide">
+            <div class="header">
+                <h2>Portfolio Corrective Actions</h2>
+                <p>Strategies for mitigating product-level revenue erosion</p>
+            </div>
+            <div class="content three-col">
+                <div class="card">
+                    <h3>Adjust Thresholds</h3>
+                    <p>Set Minimum Order Quantities (MOQs) for low-cost items like Envelopes and Rubber Bands.</p>
+                </div>
+                <div class="card">
+                    <h3>Supplier Contracts</h3>
+                    <p>Renegotiate wholesale and logistics terms for the Tables category to restore margins.</p>
+                </div>
+                <div class="card">
+                    <h3>Phase-Out Strategy</h3>
+                    <p>Discontinue unviable SKUs within underperforming lines if vendor terms cannot be improved.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 11</span></div>
+        </div>
+
+        <!-- Slide 12: Capital Allocation Strategy -->
+        <div class="slide">
+            <div class="header">
+                <h2>Capital Allocation & Growth Corridors</h2>
+                <p>Reallocating operational spend to high-performing territories</p>
+            </div>
+            <div class="content two-col">
+                <div class="metric-box success">
+                    <div class="metric-lbl">Core Growth Engine</div>
+                    <div class="metric-val positive">> 81%</div>
+                    <div class="metric-lbl">Enterprise Sales Share (East, West, Central)</div>
+                </div>
+                <div class="card">
+                    <h3>Growth Actions</h3>
+                    <ul>
+                        <li>Concentrate inventory deployment within East and West distribution hubs.</li>
+                        <li>Direct regional marketing capital primarily to top-performing zones.</li>
+                        <li>Optimize supply chain throughput in core corridors to protect existing cash flow.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 12</span></div>
+        </div>
+
+        <!-- Slide 13: Product Leadership Opportunities -->
+        <div class="slide">
+            <div class="header">
+                <h2>Capitalizing on Core Products</h2>
+                <p>Driving expansion via category market share</p>
+            </div>
+            <div class="content two-col">
+                <div class="card">
+                    <h3>Prioritization Strategy</h3>
+                    <ul>
+                        <li>Increase supply chain allocation for top-performing product categories.</li>
+                        <li>Develop targeted cross-selling strategies with high-margin accessory items.</li>
+                        <li>Protect market share through preferred customer contract pricing.</li>
+                    </ul>
+                </div>
+                <div class="card success">
+                    <h3>Strategic Outcome</h3>
+                    <p>Focusing resources on key profit drivers protects bottom-line strength while structural changes are applied to loss-making units.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 13</span></div>
+        </div>
+
+        <!-- Slide 14: Risk Mitigation Framework -->
+        <div class="slide">
+            <div class="header">
+                <h2>Risk Mitigation Protocols</h2>
+                <p>Protecting margin stability against operational downturns</p>
+            </div>
+            <div class="content three-col">
+                <div class="card">
+                    <h3>1. Discount Triggers</h3>
+                    <p>Automated margin floor alerts stop non-profitable sales from processing without review.</p>
+                </div>
+                <div class="card">
+                    <h3>2. Freight Controls</h3>
+                    <p>Dynamic freight pass-through costs on low-value/heavy item orders (e.g., Tables).</p>
+                </div>
+                <div class="card">
+                    <h3>3. Audit Schedule</h3>
+                    <p>Quarterly regional dataset reviews to catch logging gaps or regional margin dips early.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 14</span></div>
+        </div>
+
+        <!-- Slide 15: Reinvestment Plan -->
+        <div class="slide">
+            <div class="header">
+                <h2>Long-Term Reinvestment Strategy</h2>
+                <p>Deploying growth revenue into infrastructure and expansion</p>
+            </div>
+            <div class="content two-col">
+                <div class="card">
+                    <h3>Core Operations Optimization</h3>
+                    <p>Channel capital into automated order fulfillment and improved pricing analytics software.</p>
+                </div>
+                <div class="card">
+                    <h3>Diversification</h3>
+                    <p>Expand high-margin lines within the Office Supplies ecosystem to reduce reliance on tight-margin furniture items.</p>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 15</span></div>
+        </div>
+
+        <!-- Slide 16: Summary of Targets -->
+        <div class="slide">
+            <div class="header">
+                <h2>Key Target Summary</h2>
+                <p>Quantitative benchmarks for the upcoming fiscal year</p>
+            </div>
+            <div class="content full-width">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Focus Area</th>
+                            <th>Current Metric</th>
+                            <th>Target Benchmark</th>
+                            <th>Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>South Margin</td><td>-4.04%</td><td>> +10.0%</td><td>Stop regional cash drain</td></tr>
+                        <tr><td>Max Discount</td><td>Uncapped (>6%)</td><td>5% Standard Cap</td><td>Recover per-order margin</td></tr>
+                        <tr><td>Table Line Profit</td><td>-$7,240.07</td><td>Breakeven / Positive</td><td>Eliminate product drag</td></tr>
+                        <tr><td>North Region</td><td>$0.00</td><td>Audit Complete</td><td>Resolve missing data/sales</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 16</span></div>
+        </div>
+
+        <!-- Slide 17: Implementation Roadmap -->
+        <div class="slide">
+            <div class="header">
+                <h2>Execution Timeline</h2>
+                <p>Phased rollout of operational recommendations</p>
+            </div>
+            <div class="content three-col">
+                <div class="card">
+                    <h3>Phase 1: Immediate (Q1)</h3>
+                    <ul>
+                        <li>Audit North Region data gaps.</li>
+                        <li>Cap sales discounts at 5%.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Phase 2: Mid-Term (Q2)</h3>
+                    <ul>
+                        <li>Renegotiate South region shipping rates.</li>
+                        <li>Institute MOQs on low-value items.</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Phase 3: Long-Term (Q3-Q4)</h3>
+                    <ul>
+                        <li>Renegotiate supplier contracts for Tables.</li>
+                        <li>Reallocate growth capital into top regions.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 17</span></div>
+        </div>
+
+        <!-- Slide 18: Conclusion & Next Steps -->
+        <div class="slide">
+            <div class="header">
+                <h2>Conclusion & Next Steps</h2>
+                <p>Action items for executive approval</p>
+            </div>
+            <div class="content two-col">
+                <div class="card success">
+                    <h3>Core Objective</h3>
+                    <p>Executing these targeted adjustments across discounting, freight pricing, and regional oversight will stabilize operational margins and capture substantial revenue lost to structural inefficiencies.</p>
+                </div>
+                <div class="card">
+                    <h3>Approval Required</h3>
+                    <ul>
+                        <li>Authorization of 5% standard discount ceiling policy.</li>
+                        <li>Approval for South region logistics renegotiation plan.</li>
+                        <li>Sign-off on technical audit for North region tracking system.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer"><span>SuperStoreUS 2015</span><span>Slide 18</span></div>
+        </div>
+
+    </div>
+
+    <!-- Slide Navigation Controls -->
+    <div class="controls">
+        <button id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+        <span class="slide-counter" id="slideCounter">Slide 1 of 18</span>
+        <button id="nextBtn" onclick="changeSlide(1)">Next</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+            document.getElementById('slideCounter').textContent = `Slide ${currentSlide + 1} of ${totalSlides}`;
+        }
+
+        function changeSlide(direction) {
+            currentSlide += direction;
+            if (currentSlide < 0) {
+                currentSlide = 0;
+            } else if (currentSlide >= totalSlides) {
+                currentSlide = totalSlides - 1;
+            }
+            updateSlide();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+                changeSlide(1);
+            } else if (e.key === 'ArrowLeft') {
+                changeSlide(-1);
+            }
+        });
+    </script>
+</body>
+</html>
